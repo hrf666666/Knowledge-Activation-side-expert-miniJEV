@@ -1,0 +1,6 @@
+{
+  "billing": "billing: 处理重复扣款、多扣运费、支付渠道异常、退款到账",
+  "shipping": "shipping: 处理地址错误、包裹退回、配送延误、偏远地区转寄",
+  "technical support": "technical support: 处理APP闪退、无法开机、屏幕坏点、功能异常",
+  "account security": "account security: 处理账号被盗、异地登录、密码重置、二次验证失败"
+}

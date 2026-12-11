@@ -1,0 +1,27 @@
+{
+  "domain": "ecom-support",
+  "anchors": {
+    "billing": "billing: 处理重复扣款、多扣运费、支付渠道异常、退款到账",
+    "shipping": "shipping: 处理地址错误、包裹退回、配送延误、偏远地区转寄",
+    "technical support": "technical support: 处理APP闪退、无法开机、屏幕坏点、功能异常",
+    "account security": "account security: 处理账号被盗、异地登录、密码重置、二次验证失败"
+  },
+  "options": [
+    "account security",
+    "billing",
+    "shipping",
+    "technical support"
+  ],
+  "rank": 32,
+  "temperature": 4.0,
+  "holdout": 0.25,
+  "cases": 64,
+  "agreement": {
+    "train": 1.0,
+    "holdout": 1.0
+  },
+  "clip_dir": "models/chinese-clip",
+  "query_dim": 1536,
+  "built_at": 1794535154.4355614,
+  "build_seconds": 12.3
+}
