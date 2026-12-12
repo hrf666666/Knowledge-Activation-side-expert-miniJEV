@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from serve.knowledge import LexicalEmbedder, KBRegistry, chunk_text, ingest  # noqa: E402
 from tools import expert_factory  # noqa: E402
+from tools.chat_kb_gateway import ExpertHub  # noqa: E402
 from tools.e1_quality import filter_cases, is_usable_text  # noqa: E402
 
 
@@ -146,6 +147,36 @@ def test_expert_factory_router_head_shapes(tmp_path, stub_llm):
     assert {q["split"] for q in qa} == {"train", "test"}
     metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
     assert metrics["router"]["iters"] == expert_factory.ROUTER_ITERS
+
+
+def test_expert_hub_hot_discovery(tmp_path, stub_llm):
+    """The production loop end to end, offline: factory output lands in a watched
+    directory -> the gateway's ExpertHub autodiscovers, mounts and activates it
+    (bundle card + router row + its KB) without any restart."""
+    kb_src = tmp_path / "kb-src"
+    kb_src.mkdir()
+    for i in range(6):
+        (kb_src / f"doc{i}.md").write_text(
+            f"资费标准说明{i}。每月资费为十元,超出部分按量计费,流程见官网。", encoding="utf-8")
+    out = tmp_path / "experts"                              # the factory's output dir
+    expert_factory.build("kb-toy", kb_src, "http://stub", LexicalEmbedder(), out,
+                         negatives="generic")
+
+    reg = KBRegistry(root=kb_src)
+    hub = ExpertHub(reg, reg.embedder)
+    hub.expert_root = out
+    hub.scan()                                              # the live autodiscovery pass
+    assert "kb-toy" in hub.experts
+    assert hub.active == ("kb-toy",)                        # a discovered bundle self-activates
+    listing = hub.list()
+    assert listing["experts"][0]["name"] == "kb-toy"
+    assert listing["experts"][0]["metrics"]["classes"] == ["kb-toy", "off-domain"]
+    # the mounted expert fronts its KB under the same name
+    assert reg.snapshot(("kb-toy",))[0].name == "kb-toy"
+    # explicit swap / unload round-trip
+    hub.swap("kb-toy")
+    hub.unload("kb-toy")
+    assert hub.active == () and "kb-toy" not in hub.experts
 
 
 def test_train_router_min_dimensions():

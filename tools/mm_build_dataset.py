@@ -143,7 +143,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--domain", default="ecom-support")
-    ap.add_argument("--out", default="../mm-data", type=Path)
+    ap.add_argument("--out", default="mm-data", type=Path)
     a = ap.parse_args()
     build(a.domain, a.out)
 

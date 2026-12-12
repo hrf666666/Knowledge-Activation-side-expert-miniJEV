@@ -64,6 +64,34 @@
    `e_option` embeds a per-team anchor text. U, V (d×64) and a temperature are fitted with
    numpy against teacher-labeled cases; inference is one embedding forward.
 
+## How the gateway consumes the artifacts
+
+An expert bundle becomes serving state in three reads (`ExpertHub.load`, then `scan()` for
+any directory you did not mount explicitly):
+
+1. `bundle.json` → `name`, `card` (the system persona injected when this expert answers),
+   `anchor` (used for zero-shot routing of head-less bundles), `threshold` (abstain cutoff).
+2. `router.npz` → `W`/`b`/`classes` are kept per expert. At chat time the hub embeds the
+   last user message once, computes `softmax(Wᵀq + b)` per active expert, and multi-selects:
+   every expert whose own class wins with `p ≥ threshold` joins the answer. A bundle with
+   `bundle.json` but no `router.npz` is **cold-start**: it is still listed and mountable,
+   and scores zero-shot against its anchor (bilinear via the activation head when one is
+   trained, plain cosine otherwise, cutoff 0.62).
+3. `bundle.source` → the registry loads that KB under the expert's name, so the expert's
+   retrieval set travels with it (a repo-relative source resolves under the gateway's
+   `--kb-dir`; an existing absolute path is honored as-is).
+
+Live behaviour: `GET /v1/experts` rescans `--expert-dir` when its mtime changed — new
+bundles mount **and** activate themselves; `POST /v1/experts` mounts by name or explicit
+`bundle_dir`; `POST /v1/experts/swap`, `DELETE /v1/experts/<name>` rearrange; routing
+decisions of the last 50 questions are visible at `/v1/experts/route-log`.
+
+The mini-JEV side plugs into the same story: `tools/mini_jev.py --build-activation` trains
+one head over an experts directory (options = the experts themselves) and writes it to
+`<out>/_activation/`; the hub picks that up on its next scan and uses it as the primary
+multi-select router, with per-expert binary heads still renormalizing against their own
+off-domain classes.
+
 ## Artifact schemas
 
 ### `experts/<name>/bundle.json` (expert_factory)
@@ -71,7 +99,7 @@
 | field | meaning |
 |---|---|
 | `name` | expert name (= directory name, = router's positive class) |
-| `source` | the KB source this expert was trained from (repo-relative for shipped bundles) |
+| `source` | the KB source this expert was trained from (repo-relative resolves under the gateway's `--kb-dir`) |
 | `anchor` | one-line responsibility summary, used for zero-shot routing |
 | `card` | the shipped system persona (fronts the model when the expert is selected) |
 | `card_style` | which draft won (`policy` / `guide`) |
@@ -115,7 +143,8 @@ One distilled pair per line: `{"question", "answer", "source", "chunk", "split":
 | `opt_emb` | `(n_options, option_dim)` | L2-normalized anchor embeddings |
 | `options` | `(n_options,)` object array | option texts, in training order |
 
-Serving: `logits = ((q @ U) @ (opt_emb @ V).T) / T` → softmax → label + distribution.
+Serving: `logits = ((q @ U) @ (opt_emb @ V).T) / T` → softmax → label + distribution
+(`tools/mini_jev.py --serve`, `tools/multimodal_jev.py --serve`).
 
 ### KB cache `kb-cache/<name>/` (git-ignored, rebuilds automatically)
 
