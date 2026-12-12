@@ -1,4 +1,4 @@
-# iluvatar-experts-gen
+# Knowledge-Activation-side-expert-miniJEV
 
 **[中文](README.zh-CN.md) · English**
 
