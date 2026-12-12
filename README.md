@@ -38,7 +38,7 @@ requests are in flight — in-flight calls keep the snapshot they started with.
   `/v1/chat/completions` for teacher/writer roles, `/v1/embeddings` for semantic
   embeddings. llama.cpp's `llama-server`, vLLM, or any OpenAI-shaped server works; exact
   commands in [docs/getting-started.md](docs/getting-started.md).
-- **Optional, accelerator route only**: torch + transformers (+ peft for LoRA training
+- **Optional, accelerator route only**: torch + transformers
   elsewhere), a CUDA box or an Iluvatar CoreX pod.
 
 Per-tool endpoint requirements are in each tool's `--help`.
@@ -48,7 +48,7 @@ Per-tool endpoint requirements are in each tool's `--help`.
 | route | you provide | entry point |
 |---|---|---|
 | **Produce real experts** | a chat endpoint + an embedding endpoint + a folder of documents | `tools/expert_factory.py build` → hot-mount under `/v1/experts` |
-| **Accelerator** | GPUs (Iluvatar CoreX pod or any CUDA box) + torch/transformers | mini-JEV teacher pipeline (`tools/mini_jev.py`), multimodal mini-JEV (`tools/multimodal_jev.py`), MoE profiling/surgery, LoRA hot-load — `scripts/setup-iluvatar.sh` → `scripts/start-expert-services.sh`, runbook in [docs/iluvatar-ops.md](docs/iluvatar-ops.md) |
+| **Accelerator** | GPUs (Iluvatar CoreX pod or any CUDA box) + torch/transformers | mini-JEV teacher pipeline (`tools/mini_jev.py`), multimodal mini-JEV (`tools/multimodal_jev.py`) — `scripts/setup-iluvatar.sh` → `scripts/start-expert-services.sh`, runbook in [docs/iluvatar-ops.md](docs/iluvatar-ops.md) |
 | Gateway mechanics only (code fact, no model involved) | nothing but numpy | `bash examples/demo_lexical.sh` — the serving layer (KB hot-load/swap/search) runs on the built-in deterministic `LexicalEmbedder` |
 
 The demo exercises the **real** serving code; production quality retrieval comes from
@@ -145,9 +145,6 @@ tools/jev_distill.py        distill a small base LLM into a decision expert (no 
 tools/e1_quality.py         quality gates for generated training cases
 tools/mm_build_dataset.py   seeded static dataset builder for the multimodal mini-JEV
 tools/mm_ticket_images.py   deterministic synthetic ticket-image renderer
-tools/moe_profile.py        MoE router-gate profiler (offline, CPU)
-tools/moe_surgery.py        offline GGUF surgery: prefix cuts, expert pruning, renumbering
-tools/law_decisions.py      law decision-case generator (rejection sampling)
 examples/demo_lexical.sh    minimal gateway demo: hot KB load/swap/search
 tests/test_smoke.py         offline pytest suite (retrieval, chunking, routing, hot-mount)
 kb/                         example input documents (7 domains)

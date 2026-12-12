@@ -35,7 +35,7 @@
 - **你自己的 llama-server 兼容端点** —— 工具只讲 HTTP:`/v1/chat/completions` 当教师/写手,
   `/v1/embeddings` 做语义嵌入。llama.cpp 的 `llama-server`、vLLM 或任何 OpenAI 形状的服务
   都行;起服务的具体命令见 [docs/getting-started.md](docs/getting-started.md)。
-- **可选,仅加速卡路线**:torch + transformers(LoRA 训练另需 peft)、一块 CUDA 卡或
+- **可选,仅加速卡路线**:torch + transformers、一块 CUDA 卡或
   天数智芯 CoreX pod。
 
 每个工具需要哪种端点,都在它自己的 `--help` 里写明。
@@ -45,7 +45,7 @@
 | 路线 | 你提供 | 入口 |
 |---|---|---|
 | **生产真专家** | chat 端点 + embedding 端点 + 一个文档目录 | `tools/expert_factory.py build` → 挂到 `/v1/experts` 热插拔 |
-| **加速卡** | GPU(天数 CoreX pod 或任意 CUDA 机器)+ torch/transformers | mini-JEV 教师管线(`tools/mini_jev.py`)、多模态 mini-JEV(`tools/multimodal_jev.py`)、MoE 剖析/手术、LoRA 热加载 —— `scripts/setup-iluvatar.sh` → `scripts/start-expert-services.sh`,运维手册见 [docs/iluvatar-ops.md](docs/iluvatar-ops.md) |
+| **加速卡** | GPU(天数 CoreX pod 或任意 CUDA 机器)+ torch/transformers | mini-JEV 教师管线(`tools/mini_jev.py`)、多模态 mini-JEV(`tools/multimodal_jev.py`) —— `scripts/setup-iluvatar.sh` → `scripts/start-expert-services.sh`,运维手册见 [docs/iluvatar-ops.md](docs/iluvatar-ops.md) |
 | 只看网关机制(代码事实,与模型无关) | 只有 numpy | `bash examples/demo_lexical.sh` —— 服务层(KB 热加载/切换/检索)跑在内置确定性 `LexicalEmbedder` 上 |
 
 demo 跑的是**真**服务代码;生产级的检索质量来自把同一个网关指向真实 embedding 端点
@@ -140,9 +140,6 @@ tools/jev_distill.py        把小基座 LLM 蒸馏成决策专家(无反向传�
 tools/e1_quality.py         生成案例的质量门禁
 tools/mm_build_dataset.py   多模态 mini-JEV 的种子化静态数据集构建
 tools/mm_ticket_images.py   确定性合成工单图片渲染器
-tools/moe_profile.py        MoE 路由门剖析器(离线,CPU)
-tools/moe_surgery.py        GGUF 离线手术:层前缀裁剪、专家删减、重编号
-tools/law_decisions.py      法律决策案例生成器(拒绝采样)
 examples/demo_lexical.sh    最小网关演示:KB 热加载/切换/检索
 tests/test_smoke.py         离线 pytest 套件(检索、切块、路由、热挂载)
 kb/                         示例输入文档(7 个域)

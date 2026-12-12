@@ -130,9 +130,6 @@ Sub-routes, each a single tool:
   gateway `--clip clip:http://127.0.0.1:8915` requests.
 - **Decision gateway** (`tools/jev_decide.py`): serves a full-size decision model's
   `/decide` with the same hot-KB grounding.
-- **MoE tools** (`tools/moe_profile.py`, `tools/moe_surgery.py`): profile which routed
-  experts a domain uses; cut/prune GGUF MoE checkpoints offline.
-- **LoRA hot-load**: adapters mount at runtime through llama-server's `/lora-adapters`.
 
 On an Iluvatar CoreX pod, `bash scripts/setup-iluvatar.sh` then
 `LLAMA_BIN=… bash scripts/start-expert-services.sh` brings the whole stack up with card

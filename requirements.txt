@@ -4,6 +4,5 @@ numpy
 
 # Optional extras, per route:
 #   multimodal route      -> pillow            (tools/mm_ticket_images.py, tools/multimodal_jev.py --build/--serve)
-#   accelerator route     -> torch, transformers, peft
-#                            (serve/clip_server.py Chinese-CLIP encoder; LoRA hot-load via llama-server)
-#   MoE profiling route   -> torch, transformers (tools/moe_profile.py, a 35B checkpoint on CPU)
+#   accelerator route     -> torch, transformers
+#                            (serve/clip_server.py Chinese-CLIP encoder)
